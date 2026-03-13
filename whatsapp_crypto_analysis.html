@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Crypto Transfer App — Full Analysis</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f5f0; color: #1a1a18; line-height: 1.7; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    padding: 48px 40px 40px;
+    border-bottom: 3px solid #534AB7;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: #534AB7;
+    color: #EEEDFE;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+  .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .hero p { color: #9ca3af; font-size: 15px; }
+  .hero .meta { display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap; }
+  .hero .meta span { font-size: 13px; color: #9ca3af; display: flex; align-items: center; gap: 6px; }
+  .hero .meta strong { color: #e2e8f0; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+  h2 { font-size: 22px; font-weight: 700; color: #1a1a18; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #534AB7; }
+  h3 { font-size: 17px; font-weight: 600; color: #3C3489; margin: 28px 0 8px; }
+  p { margin-bottom: 14px; color: #3d3d3a; }
+
+  .toc {
+    background: #EEEDFE;
+    border: 1px solid #AFA9EC;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 40px;
+  }
+  .toc h3 { color: #3C3489; margin: 0 0 12px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 6px; }
+  .toc a { color: #534AB7; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Cards */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e3d8;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  /* Three layers */
+  .layer {
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .layer-1 { background: #E1F5EE; border: 1px solid #5DCAA5; }
+  .layer-2 { background: #EEEDFE; border: 1px solid #AFA9EC; }
+  .layer-3 { background: #FAEEDA; border: 1px solid #FAC775; }
+  .layer .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .layer-1 .label { color: #0F6E56; }
+  .layer-2 .label { color: #3C3489; }
+  .layer-3 .label { color: #854F0B; }
+  .layer h3 { margin: 0 0 6px; font-size: 16px; }
+  .layer-1 h3 { color: #085041; }
+  .layer-2 h3 { color: #26215C; }
+  .layer-3 h3 { color: #633806; }
+  .layer p { margin: 0; font-size: 14px; }
+  .layer-1 p { color: #0F6E56; }
+  .layer-2 p { color: #3C3489; }
+  .layer-3 p { color: #854F0B; }
+  .layer .sub-boxes { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .sub-box { flex: 1; min-width: 140px; background: rgba(255,255,255,0.6); border-radius: 8px; padding: 10px 14px; }
+  .sub-box .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .sub-box .sub { font-size: 12px; opacity: 0.8; }
+
+  /* Command table */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; }
+  th { background: #534AB7; color: #fff; padding: 10px 14px; text-align: left; font-size: 13px; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid #e5e3d8; font-size: 14px; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f9f8f4; }
+  code { background: #EEEDFE; color: #3C3489; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+  /* Wallet choice */
+  .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .wallet-card { border-radius: 10px; padding: 18px 20px; }
+  .wallet-recommended { background: #E1F5EE; border: 2px solid #1D9E75; }
+  .wallet-advanced { background: #FAEEDA; border: 1px solid #FAC775; }
+  .wallet-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .wallet-recommended h4 { color: #085041; }
+  .wallet-advanced h4 { color: #633806; }
+  .wallet-card ul { padding-left: 16px; font-size: 13px; }
+  .wallet-recommended ul { color: #0F6E56; }
+  .wallet-advanced ul { color: #854F0B; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+  .tag-green { background: #9FE1CB; color: #04342C; }
+  .tag-amber { background: #FAC775; color: #412402; }
+
+  /* Flow steps */
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+  .flow-step { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px dashed #e5e3d8; }
+  .flow-step:last-child { border-bottom: none; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .step-content h4 { font-size: 14px; font-weight: 600; color: #1a1a18; margin-bottom: 2px; }
+  .step-content p { font-size: 13px; color: #5F5E5A; margin: 0; }
+
+  /* Risks */
+  .risk { background: #FCEBEB; border: 1px solid #F09595; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  .risk h4 { color: #A32D2D; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .risk p { color: #791F1F; font-size: 13px; margin: 0; }
+
+  /* Winning vs basic */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .compare-card { border-radius: 10px; padding: 18px 20px; }
+  .compare-basic { background: #F1EFE8; border: 1px solid #B4B2A9; }
+  .compare-winning { background: #E1F5EE; border: 2px solid #1D9E75; }
+  .compare-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .compare-basic h4 { color: #444441; }
+  .compare-winning h4 { color: #085041; }
+  .compare-card ul { padding-left: 16px; font-size: 13px; line-height: 1.8; }
+  .compare-basic ul { color: #5F5E5A; }
+  .compare-winning ul { color: #0F6E56; }
+
+  /* Tech stack */
+  .stack-item { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e5e3d8; align-items: flex-start; }
+  .stack-item:last-child { border-bottom: none; }
+  .stack-label { min-width: 130px; font-weight: 600; font-size: 13px; color: #534AB7; padding-top: 2px; }
+  .stack-detail { font-size: 13px; color: #3d3d3a; }
+
+  /* ===== BUILD STEPS SECTION ===== */
+  .build-hero {
+    background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+    color: #fff;
+    padding: 36px 40px;
+    border-radius: 16px;
+    margin: 48px 0 32px;
+  }
+  .build-hero h2 { color: #fff; border: none; margin: 0 0 8px; font-size: 26px; }
+  .build-hero p { color: #9ca3af; margin: 0; }
+
+  .phase {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e5e3d8;
+    margin-bottom: 28px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .phase-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .phase-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; flex-shrink: 0;
+  }
+  .phase-header-text h3 { margin: 0 0 2px; font-size: 17px; }
+  .phase-header-text .phase-sub { font-size: 13px; opacity: 0.75; }
+  .phase-body { padding: 0 24px 24px; }
+
+  /* Phase colors */
+  .phase-1 .phase-header { background: #E1F5EE; }
+  .phase-1 .phase-num { background: #1D9E75; color: #fff; }
+  .phase-1 .phase-header-text h3 { color: #085041; }
+  .phase-1 .phase-header-text .phase-sub { color: #0F6E56; }
+
+  .phase-2 .phase-header { background: #EEEDFE; }
+  .phase-2 .phase-num { background: #534AB7; color: #fff; }
+  .phase-2 .phase-header-text h3 { color: #26215C; }
+  .phase-2 .phase-header-text .phase-sub { color: #3C3489; }
+
+  .phase-3 .phase-header { background: #FAEEDA; }
+  .phase-3 .phase-num { background: #BA7517; color: #fff; }
+  .phase-3 .phase-header-text h3 { color: #412402; }
+  .phase-3 .phase-header-text .phase-sub { color: #633806; }
+
+  .phase-4 .phase-header { background: #FAECE7; }
+  .phase-4 .phase-num { background: #D85A30; color: #fff; }
+  .phase-4 .phase-header-text h3 { color: #4A1B0C; }
+  .phase-4 .phase-header-text .phase-sub { color: #993C1D; }
+
+  .phase-5 .phase-header { background: #EAF3DE; }
+  .phase-5 .phase-num { background: #639922; color: #fff; }
+  .phase-5 .phase-header-text h3 { color: #173404; }
+  .phase-5 .phase-header-text .phase-sub { color: #3B6D11; }
+
+  .phase-6 .phase-header { background: #E6F1FB; }
+  .phase-6 .phase-num { background: #185FA5; color: #fff; }
+  .phase-6 .phase-header-text h3 { color: #042C53; }
+  .phase-6 .phase-header-text .phase-sub { color: #0C447C; }
+
+  .build-step { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed #e5e3d8; }
+  .build-step:last-child { border-bottom: none; }
+  .build-step-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+  .build-step-content h4 { font-size: 14px; font-weight: 600; color: #1a1a18; margin-bottom: 4px; }
+  .build-step-content p { font-size: 13px; color: #5F5E5A; margin: 0 0 6px; }
+  .build-step-content code { font-size: 12px; }
+
+  .code-block {
+    background: #1a1a2e;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 10px 0 4px;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #6b7280; }
+  .code-block .keyword { color: #AFA9EC; }
+  .code-block .string { color: #9FE1CB; }
+  .code-block .func { color: #FAC775; }
+
+  .checklist { list-style: none; padding: 0; margin: 10px 0; }
+  .checklist li { padding: 6px 0; font-size: 13px; color: #3d3d3a; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #f0ede4; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: "○"; color: #B4B2A9; font-size: 14px; flex-shrink: 0; }
+
+  .tip {
+    background: #E6F1FB;
+    border-left: 3px solid #185FA5;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #0C447C;
+  }
+  .tip strong { color: #042C53; }
+
+  .warning {
+    background: #FAEEDA;
+    border-left: 3px solid #BA7517;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #633806;
+  }
+
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin: 20px 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .timeline-item {
+    flex: 1;
+    min-width: 110px;
+    text-align: center;
+    position: relative;
+  }
+  .timeline-item::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    right: -1px;
+    width: 50%;
+    height: 2px;
+    background: #D3D1C7;
+    z-index: 0;
+  }
+  .timeline-item:last-child::after { display: none; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 50%;
+    height: 2px;
+    background: #D3D1C7;
+    z-index: 0;
+  }
+  .timeline-item:first-child::before { display: none; }
+  .timeline-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    margin: 0 auto 8px;
+    position: relative; z-index: 1;
+  }
+  .timeline-label { font-size: 11px; font-weight: 600; color: #5F5E5A; }
+
+  footer {
+    text-align: center;
+    padding: 32px;
+    color: #888780;
+    font-size: 13px;
+    border-top: 1px solid #D3D1C7;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 600px) {
+    .wallet-grid, .compare-grid { grid-template-columns: 1fr; }
+    .hero { padding: 32px 20px; }
+    .container { padding: 24px 16px; }
+    h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">⛓️ HELA LABS · Blockchain Track · #blockchain-13</div>
+  <h1>WhatsApp-Based Crypto Transfer App</h1>
+  <p>The Oracle's Decree — Complete Problem Analysis + Step-by-Step Build Guide</p>
+  <div class="meta">
+    <span>🏆 <strong>Prize: $100</strong></span>
+    <span>🔗 <strong>Chain: HELA (EVM-compatible)</strong></span>
+    <span>💬 <strong>Interface: WhatsApp Cloud API</strong></span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="toc">
+    <h3>📋 Table of Contents</h3>
+    <ol>
+      <li><a href="#what">What the problem is really asking</a></li>
+      <li><a href="#layers">The three layers you need to understand</a></li>
+      <li><a href="#commands">Commands your bot needs to handle</a></li>
+      <li><a href="#wallets">The hardest technical problem: wallets</a></li>
+      <li><a href="#stack">Tech stack you need</a></li>
+      <li><a href="#flow">The flow for "send 10 HELA to @john"</a></li>
+      <li><a href="#winning">What makes a winning submission</a></li>
+      <li><a href="#risks">Your biggest risks</a></li>
+      <li><a href="#build">Step-by-step build guide</a></li>
+    </ol>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2 id="what">What the problem is really asking</h2>
+  <div class="card">
+    <p>At its core, you're building a <strong>WhatsApp bot</strong> that acts as a <strong>crypto wallet interface</strong>. A user should be able to send messages like <code>send 5 HELA to @john</code> and have that transaction execute on a blockchain — no MetaMask, no seed phrases visible, no app switching.</p>
+    <p>The "Oracle's Decree" flavor text just means: this bot becomes the oracle between Web2 (WhatsApp) and Web3 (HELA blockchain).</p>
+    <p style="margin:0"><strong>The key insight:</strong> WhatsApp is just the delivery channel. The chatbot brain is what you build. Users interact with it through WhatsApp messages instead of a custom app.</p>
+  </div>
+
+  <!-- SECTION 2 -->
+  <h2 id="layers">The three layers you need to understand</h2>
+
+  <div class="layer layer-1">
+    <div class="label">Layer 1 — User Facing</div>
+    <h3>User + WhatsApp</h3>
+    <p>The only interface the user ever touches. They send plain text messages — no crypto knowledge needed.</p>
+    <div class="sub-boxes">
+      <div class="sub-box"><div class="title">User's phone</div><div class="sub">Sends plain text</div></div>
+      <div class="sub-box"><div class="title">WhatsApp API</div><div class="sub">Routes messages to your webhook</div></div>
+    </div>
+  </div>
+
+  <div class="layer layer-2">
+    <div class="label">Layer 2 — Your Backend (The Brain)</div>
+    <h3>Bot Logic Server</h3>
+    <p>Parses commands, manages wallets, signs transactions. This is entirely your code.</p>
+    <div class="sub-boxes">
+      <div class="sub-box"><div class="title">NLP Parser</div><div class="sub">"send 5 HELA" → structured intent</div></div>
+      <div class="sub-box"><div class="title">Wallet Manager</div><div class="sub">Custodial keys per user</div></div>
+      <div class="sub-box"><div class="title">TX Builder</div><div class="sub">Signs &amp; broadcasts transaction</div></div>
+    </div>
+  </div>
+
+  <div class="layer layer-3">
+    <div class="label">Layer 3 — Blockchain</div>
+    <h3>HELA Blockchain</h3>
+    <p>EVM-compatible chain — where value actually moves. Your backend talks to this via RPC.</p>
+    <div class="sub-boxes">
+      <div class="sub-box"><div class="title">HELA RPC Node</div><div class="sub">Submits transaction</div></div>
+      <div class="sub-box"><div class="title">Token Contract</div><div class="sub">Updates balances on-chain</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <h2 id="commands">Commands your bot needs to handle</h2>
+  <div class="card">
+    <p>These are the minimum viable interactions for a winning submission:</p>
+    <table>
+      <tr><th>User types</th><th>What happens</th></tr>
+      <tr><td><code>register</code></td><td>Creates a wallet for that phone number</td></tr>
+      <tr><td><code>balance</code></td><td>Returns their HELA token balance</td></tr>
+      <tr><td><code>send 10 HELA to +91XXXXXXXXXX</code></td><td>Transfers 10 HELA to that user</td></tr>
+      <tr><td><code>history</code></td><td>Shows last N transactions</td></tr>
+      <tr><td><code>help</code></td><td>Lists available commands</td></tr>
+    </table>
+    <p style="margin:0;font-size:13px;color:#5F5E5A">The elegance is in how natural this feels — the user never sees a private key, never opens a separate app.</p>
+  </div>
+
+  <!-- SECTION 4 -->
+  <h2 id="wallets">The hardest technical problem: wallets</h2>
+  <div class="wallet-grid">
+    <div class="wallet-card wallet-recommended">
+      <div class="tag tag-green">✓ Recommended for hackathon</div>
+      <h4>Custodial</h4>
+      <ul>
+        <li>Your server generates &amp; stores keypair per phone number</li>
+        <li>Simple and fast to build</li>
+        <li>Security risk: your server holds keys</li>
+        <li>Fine for a demo/hackathon</li>
+      </ul>
+    </div>
+    <div class="wallet-card wallet-advanced">
+      <div class="tag tag-amber">⚡ Ambitious</div>
+      <h4>Non-custodial</h4>
+      <ul>
+        <li>User gets private key via WhatsApp once</li>
+        <li>Hard to do well in hackathon timeframe</li>
+        <li>Better security model</li>
+        <li>Mention as upgrade path in presentation</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tip"><strong>Advice:</strong> Go custodial and mention the non-custodial upgrade path in your presentation. Judges appreciate knowing you understand the tradeoff.</div>
+
+  <!-- SECTION 5 -->
+  <h2 id="stack">Tech stack you need</h2>
+  <div class="card">
+    <div class="stack-item">
+      <div class="stack-label">WhatsApp</div>
+      <div class="stack-detail">Official <strong>WhatsApp Cloud API</strong> (Meta for Developers, free tier). Set up a webhook that receives messages and sends replies. Fallback: Twilio WhatsApp Sandbox.</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-label">Backend</div>
+      <div class="stack-detail"><strong>Node.js</strong> or <strong>Python (Flask/FastAPI)</strong>. Needs: webhook endpoint, command parser, wallet store, HELA RPC client.</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-label">Blockchain</div>
+      <div class="stack-detail">HELA is EVM-compatible. Use <strong>ethers.js</strong> (Node) or <strong>web3.py</strong> (Python), pointed at HELA's RPC endpoint.</div>
+    </div>
+    <div class="stack-item">
+      <div class="stack-label">Database</div>
+      <div class="stack-detail"><strong>PostgreSQL</strong> or SQLite for hackathon. Stores: users, wallet addresses, encrypted keys, transaction log.</div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <h2 id="flow">The flow for "send 10 HELA to @john"</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step">
+        <div class="step-num" style="background:#E1F5EE;color:#085041">1</div>
+        <div class="step-content"><h4>Receive</h4><p>WhatsApp fires a POST to your webhook with the message payload</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#EEEDFE;color:#26215C">2</div>
+        <div class="step-content"><h4>Parse</h4><p>Extract intent: action=send, amount=10, token=HELA, recipient=+91XXXX</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#EEEDFE;color:#26215C">3</div>
+        <div class="step-content"><h4>Validate</h4><p>Check sender's balance ≥ 10 HELA. If not → skip to step 8 with error message</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#FAEEDA;color:#412402">4</div>
+        <div class="step-content"><h4>Sign TX</h4><p>Load sender's private key from encrypted store, build &amp; sign the transaction</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#FAEEDA;color:#412402">5</div>
+        <div class="step-content"><h4>Broadcast</h4><p>Submit signed transaction to HELA RPC node</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#FAECE7;color:#4A1B0C">6</div>
+        <div class="step-content"><h4>Confirm</h4><p>Poll for transaction receipt / wait for block confirmation</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#EAF3DE;color:#173404">7</div>
+        <div class="step-content"><h4>Update DB</h4><p>Log transaction in your database, update cached balances</p></div>
+      </div>
+      <div class="flow-step">
+        <div class="step-num" style="background:#E6F1FB;color:#042C53">8</div>
+        <div class="step-content"><h4>Reply</h4><p>Send WhatsApp confirmation: "✓ Sent 10 HELA to John. TX: 0xabc...def | Balance: 40 HELA"</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <h2 id="winning">What makes a winning submission vs a mediocre one</h2>
+  <div class="compare-grid">
+    <div class="compare-card compare-basic">
+      <h4>Basic (just passing)</h4>
+      <ul>
+        <li>Bot responds to commands</li>
+        <li>Sends transactions</li>
+        <li>Shows balance</li>
+      </ul>
+    </div>
+    <div class="compare-card compare-winning">
+      <h4>🏆 Winning additions</h4>
+      <ul>
+        <li>PIN/OTP confirmation before sending</li>
+        <li>QR code for receiving funds</li>
+        <li>Multi-asset support (ERC-20s)</li>
+        <li>Natural language parsing</li>
+        <li>Block explorer link in receipts</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <h2 id="risks">Your biggest risks</h2>
+  <div class="risk">
+    <h4>⏳ WhatsApp API approval takes time</h4>
+    <p>Apply for access on day 1 of the hackathon. Use Twilio's WhatsApp sandbox as backup.</p>
+  </div>
+  <div class="risk">
+    <h4>🔑 Key management security</h4>
+    <p>Never store raw private keys. Encrypt them with a server-side secret at minimum.</p>
+  </div>
+  <div class="risk">
+    <h4>⛓️ HELA testnet access</h4>
+    <p>Find HELA's testnet RPC and get test tokens before writing any code. If you can't connect to the chain, nothing else matters.</p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BUILD GUIDE -->
+  <!-- ============================================================ -->
+
+  <div class="build-hero">
+    <h2>🔨 Step-by-Step Build Guide</h2>
+    <p>A phased approach from zero to a winning submission — in order of priority.</p>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#1D9E75;color:#fff">1</div>
+      <div class="timeline-label">Setup</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#534AB7;color:#fff">2</div>
+      <div class="timeline-label">Webhook</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#BA7517;color:#fff">3</div>
+      <div class="timeline-label">Wallets</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#D85A30;color:#fff">4</div>
+      <div class="timeline-label">Blockchain</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#639922;color:#fff">5</div>
+      <div class="timeline-label">Commands</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:#185FA5;color:#fff">6</div>
+      <div class="timeline-label">Polish</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase phase-1">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div class="phase-header-text">
+        <h3>Environment Setup</h3>
+        <div class="phase-sub">Day 1, first 2 hours — get the plumbing in place</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">📱</div>
+        <div class="build-step-content">
+          <h4>Apply for WhatsApp Cloud API access</h4>
+          <p>Go to Meta for Developers → Create App → Add WhatsApp product. Get your phone number ID and access token. While waiting for approval, set up <strong>Twilio WhatsApp Sandbox</strong> as your fallback.</p>
+          <div class="tip"><strong>URL:</strong> developers.facebook.com/docs/whatsapp/cloud-api</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">🔗</div>
+        <div class="build-step-content">
+          <h4>Get HELA testnet access</h4>
+          <p>Find HELA's testnet RPC endpoint and chain ID from their docs. Request test tokens from their faucet. Verify connectivity with a simple balance check before writing any other code.</p>
+          <div class="code-block">
+<span class="comment">// Quick HELA connectivity test (Node.js)</span>
+<span class="keyword">const</span> { ethers } = <span class="func">require</span>(<span class="string">'ethers'</span>);
+<span class="keyword">const</span> provider = <span class="keyword">new</span> ethers.JsonRpcProvider(<span class="string">'YOUR_HELA_RPC_URL'</span>);
+<span class="keyword">const</span> blockNum = <span class="keyword">await</span> provider.<span class="func">getBlockNumber</span>();
+console.<span class="func">log</span>(<span class="string">'Connected! Block:'</span>, blockNum);
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">🗄️</div>
+        <div class="build-step-content">
+          <h4>Initialize your project</h4>
+          <p>Create a Node.js or Python project. Set up a basic Express/FastAPI server. Create your database schema.</p>
+          <div class="code-block">
+<span class="comment">-- Minimal DB schema (PostgreSQL)</span>
+CREATE TABLE users (
+  phone_number VARCHAR(20) PRIMARY KEY,
+  wallet_address VARCHAR(42) NOT NULL,
+  encrypted_key TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE transactions (
+  id SERIAL PRIMARY KEY,
+  from_phone VARCHAR(20),
+  to_phone VARCHAR(20),
+  amount DECIMAL(18,8),
+  tx_hash VARCHAR(66),
+  status VARCHAR(20),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase phase-2">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div class="phase-header-text">
+        <h3>WhatsApp Webhook</h3>
+        <div class="phase-sub">Get messages flowing in and out — prove the pipe works</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">🔌</div>
+        <div class="build-step-content">
+          <h4>Create webhook endpoint</h4>
+          <p>Meta requires a GET endpoint for verification and a POST endpoint for incoming messages. Use ngrok to expose your local server during development.</p>
+          <div class="code-block">
+<span class="comment">// Express webhook (Node.js)</span>
+app.<span class="func">get</span>(<span class="string">'/webhook'</span>, (req, res) => {
+  <span class="keyword">const</span> token = req.query[<span class="string">'hub.verify_token'</span>];
+  <span class="keyword">if</span> (token === process.env.VERIFY_TOKEN) {
+    res.<span class="func">send</span>(req.query[<span class="string">'hub.challenge'</span>]);
+  }
+});
+
+app.<span class="func">post</span>(<span class="string">'/webhook'</span>, (req, res) => {
+  <span class="keyword">const</span> message = req.body.entry?.[0]?.changes?.[0]
+    ?.value?.messages?.[0];
+  <span class="keyword">if</span> (message) <span class="func">handleMessage</span>(message);
+  res.<span class="func">sendStatus</span>(200);
+});
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">📤</div>
+        <div class="build-step-content">
+          <h4>Send reply function</h4>
+          <p>Create a reusable function to send WhatsApp messages back to users.</p>
+          <div class="code-block">
+<span class="keyword">async function</span> <span class="func">sendMessage</span>(to, text) {
+  <span class="keyword">await</span> <span class="func">fetch</span>(
+    <span class="string">`https://graph.facebook.com/v18.0/${PHONE_ID}/messages`</span>,
+    {
+      method: <span class="string">'POST'</span>,
+      headers: {
+        <span class="string">'Authorization'</span>: <span class="string">`Bearer ${ACCESS_TOKEN}`</span>,
+        <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>
+      },
+      body: JSON.<span class="func">stringify</span>({
+        messaging_product: <span class="string">'whatsapp'</span>,
+        to, type: <span class="string">'text'</span>,
+        text: { body: text }
+      })
+    }
+  );
+}
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">✅</div>
+        <div class="build-step-content">
+          <h4>Echo test</h4>
+          <p>Before adding any logic, make your bot echo back whatever the user sends. This confirms the full pipeline is working: WhatsApp → your server → WhatsApp.</p>
+          <div class="tip"><strong>Goal:</strong> Send "hello" on WhatsApp and get "hello" back. Don't move to Phase 3 until this works.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase phase-3">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div class="phase-header-text">
+        <h3>Wallet Management</h3>
+        <div class="phase-sub">Create and store wallets for each user — the most critical security piece</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">🔐</div>
+        <div class="build-step-content">
+          <h4>Wallet creation on registration</h4>
+          <p>When a user sends <code>register</code>, generate a new Ethereum-compatible keypair and store it encrypted.</p>
+          <div class="code-block">
+<span class="keyword">const</span> crypto = <span class="func">require</span>(<span class="string">'crypto'</span>);
+<span class="keyword">const</span> { ethers } = <span class="func">require</span>(<span class="string">'ethers'</span>);
+
+<span class="keyword">function</span> <span class="func">encryptKey</span>(privateKey) {
+  <span class="keyword">const</span> iv = crypto.<span class="func">randomBytes</span>(16);
+  <span class="keyword">const</span> cipher = crypto.<span class="func">createCipheriv</span>(
+    <span class="string">'aes-256-cbc'</span>,
+    Buffer.<span class="func">from</span>(process.env.ENCRYPTION_KEY, <span class="string">'hex'</span>), iv
+  );
+  <span class="keyword">return</span> iv.toString(<span class="string">'hex'</span>) + <span class="string">':'</span> +
+    cipher.<span class="func">update</span>(privateKey, <span class="string">'utf8'</span>, <span class="string">'hex'</span>) +
+    cipher.<span class="func">final</span>(<span class="string">'hex'</span>);
+}
+
+<span class="keyword">async function</span> <span class="func">registerUser</span>(phone) {
+  <span class="keyword">const</span> wallet = ethers.Wallet.<span class="func">createRandom</span>();
+  <span class="keyword">const</span> encryptedKey = <span class="func">encryptKey</span>(wallet.privateKey);
+  <span class="keyword">await</span> db.<span class="func">query</span>(
+    <span class="string">'INSERT INTO users VALUES ($1, $2, $3)'</span>,
+    [phone, wallet.address, encryptedKey]
+  );
+  <span class="keyword">return</span> wallet.address;
+}
+          </div>
+          <div class="warning"><strong>Never</strong> log or expose private keys. Your ENCRYPTION_KEY env variable is your master secret — treat it accordingly.</div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">💡</div>
+        <div class="build-step-content">
+          <h4>Register command handler</h4>
+          <p>Wire up the <code>register</code> command. Check if user already exists — if yes, return their address. If no, create wallet and return new address.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase phase-4">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div class="phase-header-text">
+        <h3>Blockchain Integration</h3>
+        <div class="phase-sub">Connect to HELA and execute real transactions</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">💰</div>
+        <div class="build-step-content">
+          <h4>Balance query</h4>
+          <p>Implement the <code>balance</code> command by querying the HELA RPC for native token and optionally ERC-20 balances.</p>
+          <div class="code-block">
+<span class="keyword">async function</span> <span class="func">getBalance</span>(phone) {
+  <span class="keyword">const</span> user = <span class="keyword">await</span> db.<span class="func">getUser</span>(phone);
+  <span class="keyword">const</span> balance = <span class="keyword">await</span> provider.<span class="func">getBalance</span>(user.wallet_address);
+  <span class="keyword">return</span> ethers.<span class="func">formatEther</span>(balance) + <span class="string">' HELA'</span>;
+}
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">📨</div>
+        <div class="build-step-content">
+          <h4>Send transaction</h4>
+          <p>Decrypt the sender's key, create a wallet instance, and broadcast the transaction to HELA.</p>
+          <div class="code-block">
+<span class="keyword">async function</span> <span class="func">sendTransaction</span>(fromPhone, toPhone, amount) {
+  <span class="keyword">const</span> sender = <span class="keyword">await</span> db.<span class="func">getUser</span>(fromPhone);
+  <span class="keyword">const</span> recipient = <span class="keyword">await</span> db.<span class="func">getUser</span>(toPhone);
+  <span class="keyword">const</span> privateKey = <span class="func">decryptKey</span>(sender.encrypted_key);
+  <span class="keyword">const</span> wallet = <span class="keyword">new</span> ethers.<span class="func">Wallet</span>(privateKey, provider);
+  <span class="keyword">const</span> tx = <span class="keyword">await</span> wallet.<span class="func">sendTransaction</span>({
+    to: recipient.wallet_address,
+    value: ethers.<span class="func">parseEther</span>(amount.toString())
+  });
+  <span class="keyword">await</span> tx.<span class="func">wait</span>(); <span class="comment">// Wait for confirmation</span>
+  <span class="keyword">return</span> tx.hash;
+}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase phase-5">
+    <div class="phase-header">
+      <div class="phase-num">5</div>
+      <div class="phase-header-text">
+        <h3>Command Parser + All Commands</h3>
+        <div class="phase-sub">Wire up the full command set with natural language parsing</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">🧠</div>
+        <div class="build-step-content">
+          <h4>Command parser</h4>
+          <p>Parse incoming messages into structured intents using regex or simple NLP.</p>
+          <div class="code-block">
+<span class="keyword">function</span> <span class="func">parseCommand</span>(text) {
+  text = text.toLowerCase().trim();
+  <span class="keyword">if</span> (text === <span class="string">'register'</span>) <span class="keyword">return</span> { action: <span class="string">'register'</span> };
+  <span class="keyword">if</span> (text === <span class="string">'balance'</span>) <span class="keyword">return</span> { action: <span class="string">'balance'</span> };
+  <span class="keyword">if</span> (text === <span class="string">'history'</span>) <span class="keyword">return</span> { action: <span class="string">'history'</span> };
+
+  <span class="comment">// "send 10 HELA to +91XXXXXXXXXX"</span>
+  <span class="keyword">const</span> sendMatch = text.<span class="func">match</span>(
+    <span class="string">/send\s+([\d.]+)\s+hela\s+to\s+(\+[\d]+)/i</span>
+  );
+  <span class="keyword">if</span> (sendMatch) <span class="keyword">return</span> {
+    action: <span class="string">'send'</span>,
+    amount: parseFloat(sendMatch[1]),
+    to: sendMatch[2]
+  };
+  <span class="keyword">return</span> { action: <span class="string">'help'</span> };
+}
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">📋</div>
+        <div class="build-step-content">
+          <h4>Full command handler</h4>
+          <p>Route parsed intents to the right function and format responses nicely.</p>
+          <ul class="checklist">
+            <li>register → create wallet, reply with address</li>
+            <li>balance → query chain, reply with formatted balance</li>
+            <li>send → validate → sign → broadcast → reply with TX hash</li>
+            <li>history → query DB, reply with last 5 transactions</li>
+            <li>help → reply with command list</li>
+            <li>unknown → friendly error + suggest help</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase phase-6">
+    <div class="phase-header">
+      <div class="phase-num">6</div>
+      <div class="phase-header-text">
+        <h3>Polish for Winning</h3>
+        <div class="phase-sub">The features that separate a good demo from a winning one</div>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="build-step">
+        <div class="build-step-icon">🔒</div>
+        <div class="build-step-content">
+          <h4>PIN confirmation before sending</h4>
+          <p>When user sends a transfer command, reply asking for their PIN. Only execute after they confirm. Store PIN as bcrypt hash in DB.</p>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">🔍</div>
+        <div class="build-step-content">
+          <h4>Block explorer links</h4>
+          <p>After each transaction, include a link to HELA's block explorer so users can verify on-chain. Makes the demo much more impressive.</p>
+          <div class="code-block">
+<span class="keyword">const</span> reply = <span class="string">`✅ Sent ${amount} HELA to ${toPhone}\n`</span>
+  + <span class="string">`🔗 TX: https://explorer.helachain.com/tx/${txHash}\n`</span>
+  + <span class="string">`💰 Your balance: ${newBalance} HELA`</span>;
+          </div>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">💬</div>
+        <div class="build-step-content">
+          <h4>Natural language support</h4>
+          <p>Extend the parser to support casual phrasing. "pay john 50 hela for lunch" should work just like "send 50 hela to +91XXXX".</p>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">📊</div>
+        <div class="build-step-content">
+          <h4>Error handling + UX</h4>
+          <p>Handle every failure gracefully with a helpful message. Insufficient balance, unregistered recipient, network timeout — all should give clear, friendly feedback instead of silent failures.</p>
+        </div>
+      </div>
+      <div class="build-step">
+        <div class="build-step-icon">🎯</div>
+        <div class="build-step-content">
+          <h4>Demo prep</h4>
+          <p>Prepare a clean demo flow: two phones, register both, fund one, send between them, show block explorer confirmation. Practice it until it's smooth. Judges remember demos that just work.</p>
+          <div class="tip"><strong>In your presentation:</strong> mention the custodial → non-custodial upgrade path, and the PIN → hardware signing security roadmap. Shows you understand the full problem space.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Generated from problem analysis of HELA LABS Hackathon · #blockchain-13 · The Oracle's Decree
+</footer>
+
+</body>
+</html>
